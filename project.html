@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Online Medical System — Demo</title>
+  <style>
+    :root{--accent:#1e88e5;--muted:#666;--card:#fff;--bg:#f4f7fb}
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{margin:0;background:var(--bg);color:#222}
+    header{background:linear-gradient(90deg,var(--accent),#4fb6ff);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-size:1.1rem}
+    nav{display:flex;gap:12px;align-items:center}
+    nav button{background:transparent;border:1px solid rgba(255,255,255,0.18);color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .container{max-width:1100px;margin:24px auto;padding:0 18px}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 4px 18px rgba(20,40,70,0.06)}
+    .hero{display:flex;gap:18px;align-items:center}
+    .hero h2{margin:0 0 6px;font-size:1.4rem}
+    .muted{color:var(--muted);font-size:0.95rem}
+
+    /* forms */
+    form{display:flex;flex-direction:column;gap:10px}
+    input,select,textarea{padding:10px;border-radius:8px;border:1px solid #e3e7ee}
+    .btn{background:var(--accent);color:#fff;padding:10px 12px;border-radius:10px;border:none;cursor:pointer}
+    .btn.secondary{background:#eef6ff;color:var(--accent);border:1px solid rgba(30,136,229,0.12)}
+
+    /* list */
+    .list{display:flex;flex-direction:column;gap:10px}
+    .list-item{padding:10px;border-radius:8px;border:1px dashed #eef3fb;background:linear-gradient(180deg,#fff,#fbfdff)}
+    .small{font-size:0.85rem}
+
+    footer{padding:18px;text-align:center;color:var(--muted)}
+
+    /* responsive */
+    @media (max-width:960px){.grid{grid-template-columns:1fr} .hero{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MedConnect — Virtual Clinic (Demo)</h1>
+    <nav>
+      <button id="open-login">Login</button>
+      <button id="open-register">Register</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="grid">
+      <section class="card">
+        <div class="hero">
+          <div>
+            <h2>Accessible healthcare — book teleconsultations & manage records</h2>
+            <p class="muted">Demo site for virtual users: patients and doctors. Try registering, booking an appointment and viewing records.</p>
+          </div>
+        </div>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid #eef3fb">
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn" id="go-dashboard">Open Dashboard</button>
+          <button class="btn secondary" id="sample-data">Load Sample Data</button>
+        </div>
+
+        <h3 style="margin-top:18px">Quick Appointment</h3>
+        <form id="appointment-form">
+          <label class="small">Patient name<input id="patient-name" required placeholder="Your full name"></label>
+          <label class="small">Specialty
+            <select id="specialty">
+              <option>General Physician</option>
+              <option>Dermatology</option>
+              <option>Cardiology</option>
+              <option>Psychiatry</option>
+            </select>
+          </label>
+          <label class="small">Preferred date<input id="appt-date" type="date" required></label>
+          <label class="small">Reason<textarea id="reason" rows="3" placeholder="Short description"></textarea></label>
+          <div style="display:flex;gap:10px">
+            <button class="btn" type="submit">Book Appointment</button>
+            <button type="button" class="btn secondary" id="clear-appt">Clear</button>
+          </div>
+        </form>
+
+        <h3 style="margin-top:18px">Upcoming Appointments</h3>
+        <div id="appointments" class="list">
+          <!-- populated by JS -->
+        </div>
+
+      </section>
+
+      <aside>
+        <div class="card" id="auth-card">
+          <h4 id="auth-title">You're not signed in</h4>
+          <p class="small muted">Sign up as a patient (or provider) to see a simple dashboard.</p>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn" id="register-as-patient">Register as Patient</button>
+            <button class="btn secondary" id="register-as-doctor">Register as Doctor</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>System Tips</h4>
+          <ol class="small muted">
+            <li>Use realistic data only in production.</li>
+            <li>Protect patient data — this demo stores locally only.</li>
+            <li>Extend with real auth, server, and video telehealth provider.</li>
+          </ol>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Dashboard (hidden initially) -->
+    <section id="dashboard" style="margin-top:18px;display:none">
+      <div class="grid">
+        <div class="card">
+          <h3 id="dash-heading">Dashboard</h3>
+          <p class="small muted">Switch views: Patient / Doctor</p>
+
+          <div id="dash-area">
+            <!-- dynamic content -->
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Medical Records</h4>
+          <div id="records" class="list small"></div>
+          <button class="btn" id="add-record" style="margin-top:12px">Add Record</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Demo only — not for production. Save as a .html file and open in your browser.
+  </footer>
+
+  <!-- Modals: Login/Register -->
+  <div id="modal-root" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,8,20,0.36);z-index:60">
+    <div style="width:920px;max-width:96%;background:#fff;border-radius:12px;padding:16px;box-shadow:0 12px 40px rgba(10,20,40,0.3)">
+      <button id="modal-close" style="float:right;background:transparent;border:none;font-size:18px;cursor:pointer">✕</button>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:12px">
+        <div>
+          <h3 id="modal-title">Register</h3>
+          <form id="register-form">
+            <label class="small">Full name<input id="reg-name" required></label>
+            <label class="small">Email<input id="reg-email" type="email" required></label>
+            <label class="small">Role<select id="reg-role"><option>patient</option><option>doctor</option></select></label>
+            <label class="small">Password<input id="reg-pass" type="password" required></label>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn" type="submit">Create account</button>
+              <button type="button" class="btn secondary" id="switch-to-login">Already have an account?</button>
+            </div>
+          </form>
+        </div>
+        <div style="padding:12px;border-left:1px solid #f3f7fb">
+          <h4 class="small">Why create an account?</h4>
+          <ul class="small muted">
+            <li>Save & manage appointments</li>
+            <li>Store medical records</li>
+            <li>Secure teleconsultation links</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple local-demo logic (not secure!)
+    const modalRoot = document.getElementById('modal-root');
+    const modalTitle = document.getElementById('modal-title');
+    const openLogin = document.getElementById('open-login');
+    const openRegister = document.getElementById('open-register');
+    const modalClose = document.getElementById('modal-close');
+    const registerForm = document.getElementById('register-form');
+    const switchToLogin = document.getElementById('switch-to-login');
+    const authTitle = document.getElementById('auth-title');
+    const authCard = document.getElementById('auth-card');
+    const registerAsPatient = document.getElementById('register-as-patient');
+    const registerAsDoctor = document.getElementById('register-as-doctor');
+    const goDashboard = document.getElementById('go-dashboard');
+    const dashboard = document.getElementById('dashboard');
+    const dashArea = document.getElementById('dash-area');
+    const dashHeading = document.getElementById('dash-heading');
+
+    // in-memory simple DB in localStorage
+    const DB = {
+      users: JSON.parse(localStorage.getItem('med_users')||'[]'),
+      appointments: JSON.parse(localStorage.getItem('med_appts')||'[]'),
+      records: JSON.parse(localStorage.getItem('med_records')||'[]')
+    };
+
+    function saveDB(){
+      localStorage.setItem('med_users', JSON.stringify(DB.users));
+      localStorage.setItem('med_appts', JSON.stringify(DB.appointments));
+      localStorage.setItem('med_records', JSON.stringify(DB.records));
+    }
+
+    function openModal(as='register'){
+      modalRoot.style.display='flex';
+      modalTitle.textContent = as === 'register' ? 'Register' : 'Login (demo)';
+      // toggle form for login if needed
+    }
+    function closeModal(){modalRoot.style.display='none'}
+    openRegister.onclick = ()=>openModal('register');
+    openLogin.onclick = ()=>openModal('login');
+    modalClose.onclick = closeModal;
+    switchToLogin.onclick = ()=>openModal('login');
+
+    registerForm.addEventListener('submit', (e)=>{
+      e.preventDefault(
